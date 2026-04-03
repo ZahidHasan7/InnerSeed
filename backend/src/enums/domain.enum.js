@@ -1,0 +1,5 @@
+export const TRAIT_DOMAINS = {
+  SOCIAL: 'SOCIAL',
+  EMOTIONAL: 'EMOTIONAL',
+  MORAL: 'MORAL',
+};
