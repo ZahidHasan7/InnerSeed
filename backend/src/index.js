@@ -1,7 +1,7 @@
-require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
 
 const app = express();
 
@@ -9,17 +9,13 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json());
 
-// Health check
 app.get('/health', (req, res) => {
   res.json({ status: 'InnerSeed backend running' });
 });
 
-// Routes — uncomment each one only after you create the file
-// app.use('/auth',         require('./routes/auth'));
-// app.use('/children',     require('./routes/children'));
-// app.use('/observations', require('./routes/observations'));
-// app.use('/dashboard',    require('./routes/dashboard'));
-// app.use('/feedback',     require('./routes/feedback'));
+import observationRoutes from '@/routes/observationRoutes';
+
+app.use('/observations', observationRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {

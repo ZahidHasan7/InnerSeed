@@ -43,3 +43,4 @@ node_modules/
 mobile-app/node_modules/
 backend/node_modules/
 .env
+firebase-admin-key.json
