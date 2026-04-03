@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "568772639414",
+    "project_id": "innerseed-709e3",
+    "storage_bucket": "innerseed-709e3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:568772639414:android:b7658e0f825cc4641ac417",
+        "android_client_info": {
+          "package_name": "com.innerseed.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA1hxZTDXlAooTbnNIel97DgvPYA8vj68M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
