@@ -1,6 +1,9 @@
 import { db } from '@/config/firebase';
 
+import { createTraitStateModel } from '@/models/traitState.model';
+
 const COLLECTION_NAME = 'children';
+const TRAIT_STATES_COLLECTION = 'trait_states';
 
 export const getChildProfile = async (childId = '') => {
   if (!childId) return null;
@@ -20,8 +23,8 @@ export const getChildProfile = async (childId = '') => {
   }
 };
 
-export const updateChildTraitScores = async (childId = '', traitDeltas = []) => {
-  if (!childId || !Array.isArray(traitDeltas) || traitDeltas.length === 0) {
+export const updateChildTraitScores = async (childId = '', observationId = '', traitDeltas = []) => {
+  if (!childId || !Array.isArray(traitDeltas)) {
     return false;
   }
 
@@ -32,12 +35,25 @@ export const updateChildTraitScores = async (childId = '', traitDeltas = []) => 
       const docSnap = await transaction.get(docRef);
       
       const currentData = docSnap.exists ? docSnap.data() : { traits: {} };
-      const currentTraits = currentData.traits || {};
+      const currentTraits = currentData.traits ?? {};
       
       const newTraits = { ...currentTraits };
       
       traitDeltas.forEach(({ trait, delta }) => {
-        newTraits[trait] = (newTraits[trait] || 0) + delta;
+        const currentScore = newTraits[trait] ?? 0;
+        const newScore = currentScore + delta;
+        newTraits[trait] = newScore;
+        
+        // Log the history directly in the transaction for consistency
+        const stateRef = db.collection(TRAIT_STATES_COLLECTION).doc();
+        const statePayload = createTraitStateModel({
+          childId,
+          observationId,
+          trait,
+          delta,
+          newTotalScore: newScore
+        });
+        transaction.set(stateRef, statePayload);
       });
       
       const payload = {
@@ -57,6 +73,24 @@ export const updateChildTraitScores = async (childId = '', traitDeltas = []) => 
   } catch (error) {
     console.error('Error updating trait scores:', error);
     throw new Error(`Database operation failed: ${error.message}`);
+  }
+};
+
+export const getTraitStatesByChild = async (childId = '', limit = 100) => {
+  if (!childId) return [];
+
+  try {
+    const snapshot = await db.collection(TRAIT_STATES_COLLECTION)
+      .where('childId', '==', childId)
+      .get();
+      
+    const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    docs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    
+    return docs.slice(0, limit);
+  } catch (error) {
+    console.error('Error fetching trait states:', error);
+    throw new Error('Database operation failed');
   }
 };
 
