@@ -15,9 +15,7 @@ export const processNewObservation = async (childId = '', text = '') => {
 
     const savedObservation = await saveObservation(childId, text, traitPredictions, impactfulDeltas);
 
-    if (impactfulDeltas.length > 0) {
-      await updateChildTraitScores(childId, impactfulDeltas);
-    }
+    await updateChildTraitScores(childId, savedObservation.id, impactfulDeltas);
 
     return { 
       success: true, 

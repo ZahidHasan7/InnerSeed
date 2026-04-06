@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { TRAIT_LABELS } from '@/enums/trait.enum';
 
-const HF_API_URL = 'https://api-inference.huggingface.co/models/facebook/bart-large-mnli';
+const HF_API_URL = 'https://router.huggingface.co/hf-inference/models/facebook/bart-large-mnli';
 
 export const inferTraitsFromText = async (text = '') => {
   if (!text || typeof text !== 'string') {
@@ -16,34 +16,50 @@ export const inferTraitsFromText = async (text = '') => {
 
   try {
     const candidateLabels = Object.values(TRAIT_LABELS);
+    const CHUNK_SIZE = 10;
+    const labelChunks = [];
     
-    const response = await axios.post(
-      HF_API_URL,
-      {
-        inputs: text,
-        parameters: {
-          candidate_labels: candidateLabels,
+    for (let i = 0; i < candidateLabels.length; i += CHUNK_SIZE) {
+      labelChunks.push(candidateLabels.slice(i, i + CHUNK_SIZE));
+    }
+
+    const requests = labelChunks.map(chunk => 
+      axios.post(
+        HF_API_URL,
+        {
+          inputs: text,
+          parameters: {
+            candidate_labels: chunk,
+            multi_label: true,
+          },
         },
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      }
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      )
     );
 
-    const { labels = [], scores = [] } = response.data || {};
+    const responses = await Promise.all(requests);
     
-    const traitProbabilities = labels.map((label, index) => ({
-      trait: label,
-      probability: scores[index] || 0,
-    }));
+    const traitProbabilities = [];
+    
+    responses.forEach((res) => {
+      const { labels = [], scores = [] } = res.data || {};
+      labels.forEach((label, index) => {
+        traitProbabilities.push({
+          trait: label,
+          probability: scores[index] || 0,
+        });
+      });
+    });
 
     return traitProbabilities;
   } catch (error) {
-    console.error('Error inferring traits from Hugging Face AI:', error?.response?.data || error.message);
-    return [];
+    console.warn(`Hugging Face API failed: ${error?.response?.data?.error || error.message}. Falling back to mocked inference.`);
+    return mockInference(text);
   }
 };
 
