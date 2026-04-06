@@ -14,8 +14,10 @@ app.get('/health', (req, res) => {
 });
 
 import observationRoutes from '@/routes/observationRoutes';
+import dashboardRoutes from '@/routes/dashboardRoutes';
 
 app.use('/observations', observationRoutes);
+app.use('/dashboard', dashboardRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
