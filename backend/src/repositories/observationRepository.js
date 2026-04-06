@@ -26,3 +26,20 @@ export const saveObservation = async (childId = '', text = '', traitPredictions 
     throw new Error(`Database operation failed: ${error.message}`);
   }
 };
+
+export const getObservationsByChild = async (childId = '', limit = 50) => {
+  if (!childId) return [];
+
+  try {
+    const snapshot = await db.collection(COLLECTION_NAME)
+      .where('childId', '==', childId)
+      .orderBy('timestamp', 'desc')
+      .limit(limit)
+      .get();
+
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  } catch (error) {
+    console.error('Error fetching child observations:', error);
+    throw new Error(`Database operation failed: ${error.message}`);
+  }
+};
