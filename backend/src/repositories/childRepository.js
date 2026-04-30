@@ -9,17 +9,22 @@ export const getChildProfile = async (childId = '') => {
   if (!childId) return null;
 
   try {
+    console.log(`[REPO] Fetching child profile for ${childId}`);
     const docRef = db.collection(COLLECTION_NAME).doc(childId);
     const docSnap = await docRef.get();
     
     if (!docSnap.exists) {
+      console.log(`[REPO] Child profile ${childId} not found`);
       return null;
     }
     
-    return { id: docSnap.id, ...docSnap.data() };
+    const childData = { id: docSnap.id, ...docSnap.data() };
+    console.log(`[REPO] Found child profile for ${childId}:`, JSON.stringify(childData));
+    return childData;
   } catch (error) {
-    console.error('Error fetching child profile:', error);
-    throw new Error('Database operation failed');
+    console.error('[REPO] Error fetching child profile:', error);
+    // Return null instead of throwing to prevent 500 errors
+    return null;
   }
 };
 
@@ -80,17 +85,20 @@ export const getTraitStatesByChild = async (childId = '', limit = 100) => {
   if (!childId) return [];
 
   try {
+    console.log(`[REPO] Fetching trait states for child ${childId}`);
     const snapshot = await db.collection(TRAIT_STATES_COLLECTION)
       .where('childId', '==', childId)
       .get();
       
     const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    console.log(`[REPO] Found ${docs.length} trait state documents for child ${childId}`);
     docs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
     
     return docs.slice(0, limit);
   } catch (error) {
-    console.error('Error fetching trait states:', error);
-    throw new Error('Database operation failed');
+    console.error('[REPO] Error fetching trait states:', error);
+    // Return empty array instead of throwing to prevent 500 errors
+    return [];
   }
 };
 

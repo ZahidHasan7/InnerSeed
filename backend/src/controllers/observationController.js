@@ -9,13 +9,13 @@ export const createObservation = async (req, res) => {
       return errorResponse(res, 'childId and text are required fields.', 400);
     }
 
-    const { success, observationId, impactfulDeltas, message } = await processNewObservation(childId, text);
+    const { success, observationId, impactfulDeltas, summary, message } = await processNewObservation(childId, text);
 
     if (!success) {
       return errorResponse(res, message || 'Failed to process observation', 500);
     }
 
-    return successResponse(res, { observationId, impactfulDeltas }, 'Observation recorded successfully');
+    return successResponse(res, { observationId, impactfulDeltas, summary }, 'Observation recorded successfully');
   } catch (error) {
     console.error('Controller boundary caught error:', error);
     return errorResponse(res, 'Internal server error processing observation', 500);

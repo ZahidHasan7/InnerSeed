@@ -33,11 +33,14 @@ export const getObservationsByChild = async (childId = '', limit = 50) => {
   try {
     const snapshot = await db.collection(COLLECTION_NAME)
       .where('childId', '==', childId)
-      .orderBy('timestamp', 'desc')
-      .limit(limit)
       .get();
 
-    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    
+    // Sort in-memory to avoid needing a composite index in Firestore
+    docs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+    return docs.slice(0, limit);
   } catch (error) {
     console.error('Error fetching child observations:', error);
     throw new Error(`Database operation failed: ${error.message}`);
