@@ -1,0 +1,29 @@
+{
+  "name": "tts-stt-expo-demo-app",
+  "license": "0BSD",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@jamsch/expo-speech-recognition": "^0.2.15",
+    "@siteed/audio-studio": "^3.0.2",
+    "expo": "~54.0.33",
+    "expo-audio": "~1.1.1",
+    "expo-av": "~16.0.8",
+    "expo-dev-client": "~6.0.20",
+    "expo-speech": "~14.0.8",
+    "expo-status-bar": "~3.0.9",
+    "react": "19.1.0",
+    "react-native": "0.81.5"
+  },
+  "private": true,
+  "devDependencies": {
+    "expo-module-scripts": "^5.0.8"
+  }
+}
